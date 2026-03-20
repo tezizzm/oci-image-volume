@@ -1,0 +1,29 @@
+apiVersion: kots.io/v1beta2
+kind: HelmChart
+metadata:
+  name: oci-image-volume-app
+spec:
+  chart:
+    name: oci-image-volume-app
+    chartVersion: 0.1.0
+
+  releaseName: oci-image-volume-app
+
+  values:
+    image:
+      pullSecrets:
+        - name: '{{repl ImagePullSecretName }}'
+    ociVolume:
+      pullSecrets:
+        - name: '{{repl ImagePullSecretName }}'
+
+  builder:
+    image:
+      repository: busybox
+      tag: "1.36"
+      pullPolicy: IfNotPresent
+    ociVolume:
+      enabled: true
+      reference: registry.replicated.com/proxy/my-vendor/my-artifact:1.0.0
+      pullPolicy: IfNotPresent
+      mountPath: /data

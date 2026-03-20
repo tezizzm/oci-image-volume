@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    app.kubernetes.io/name: {{ .Chart.Name }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Chart.Name }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ .Chart.Name }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      {{- $pullSecrets := concat .Values.image.pullSecrets .Values.ociVolume.pullSecrets }}
+      {{- if $pullSecrets }}
+      imagePullSecrets:
+{{ toYaml $pullSecrets | indent 8 }}
+      {{- end }}
+      containers:
+        - name: app
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command:
+            - sh
+            - -c
+            - |
+              echo "Mounted OCI artifact contents:"
+              ls -lah {{ .Values.ociVolume.mountPath }}
+              find {{ .Values.ociVolume.mountPath }} | head -100
+              sleep 3600
+          volumeMounts:
+            - name: artifact
+              mountPath: {{ .Values.ociVolume.mountPath }}
+              readOnly: true
+      {{- if .Values.ociVolume.enabled }}
+      volumes:
+        - name: artifact
+          image:
+            reference: {{ .Values.ociVolume.reference | quote }}
+            pullPolicy: {{ .Values.ociVolume.pullPolicy }}
+      {{- end }}

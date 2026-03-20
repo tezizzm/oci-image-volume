@@ -1,0 +1,6 @@
+apiVersion: v2
+name: oci-image-volume-app
+description: Example chart that mounts an OCI artifact using volumes[].image
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

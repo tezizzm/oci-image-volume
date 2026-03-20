@@ -1,0 +1,21 @@
+# Files excluded from `helm package` archives (glob patterns, one per line).
+# Negate with leading `!` if needed.
+
+.DS_Store
+
+# VCS
+.git/
+.gitignore
+.hg/
+.svn/
+.bzr/
+
+# Editor / backup
+*.swp
+*.bak
+*.tmp
+*~
+.project
+.idea/
+*.tmproj
+.vscode/
